@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\SessionFormationRequest;
 use App\Models\Client;
 use App\Models\SessionFormation;
 use App\Models\User;
+use App\Services\PlanningSessionService;
 use App\Services\SessionArchiveService;
 use App\Support\CodeStage;
 use Illuminate\Http\RedirectResponse;
@@ -42,16 +43,16 @@ class SessionFormationController extends Controller
         ] + $this->options());
     }
 
-    public function store(SessionFormationRequest $request): RedirectResponse
+    public function store(SessionFormationRequest $request, PlanningSessionService $planning): RedirectResponse
     {
         $session = new SessionFormation;
         $this->remplir($session, $request);
 
         return redirect()->route('admin.sessions.show', $session)
-            ->with('succes', 'Session créée.');
+            ->with('succes', 'Session créée.'.$this->completerPlanning($session, $planning));
     }
 
-    public function show(SessionFormation $session): View
+    public function show(SessionFormation $session, PlanningSessionService $planning): View
     {
         $session->load([
             'client', 'formateur', 'formateurs',
@@ -61,7 +62,11 @@ class SessionFormationController extends Controller
             'seances.formateur', 'seances.stagiaire',
         ]);
 
-        return view('admin.sessions.show', compact('session'));
+        return view('admin.sessions.show', [
+            'session' => $session,
+            'joursIntitule' => $planning->libelleJours($session->nom),
+            'finAnneeScolaire' => $planning->finAnneeScolaire(),
+        ]);
     }
 
     public function edit(SessionFormation $session): View
@@ -71,12 +76,12 @@ class SessionFormationController extends Controller
         return view('admin.sessions.form', compact('session') + $this->options());
     }
 
-    public function update(SessionFormationRequest $request, SessionFormation $session): RedirectResponse
+    public function update(SessionFormationRequest $request, SessionFormation $session, PlanningSessionService $planning): RedirectResponse
     {
         $this->remplir($session, $request);
 
         return redirect()->route('admin.sessions.show', $session)
-            ->with('succes', 'Session mise à jour.');
+            ->with('succes', 'Session mise à jour.'.$this->completerPlanning($session, $planning));
     }
 
     public function destroy(SessionFormation $session): RedirectResponse
@@ -133,6 +138,23 @@ class SessionFormationController extends Controller
         $session->formateurs()->sync(
             $formateurs->unique()->mapWithKeys(fn ($id) => [$id => ['principal' => $id == $session->formateur_id]])
         );
+    }
+
+    /**
+     * Reporte dans le planning les dates saisies dans le formulaire et, tant que le
+     * planning est vide, génère celles du jour cité dans l'intitulé (jusqu'en juillet).
+     * Renvoie la phrase à ajouter au message de confirmation.
+     */
+    private function completerPlanning(SessionFormation $session, PlanningSessionService $planning): string
+    {
+        $generees = $session->jours()->exists() ? 0 : $planning->generer($session);
+        $saisies = $planning->ajouterDepuisTexte($session, $session->dates_planning);
+
+        return match (true) {
+            $generees > 0 => " $generees date(s) générée(s) d'après l'intitulé (".$planning->libelleJours($session->nom).') : décochez les jours sans cours dans le planning.',
+            $saisies > 0 => " $saisies date(s) ajoutée(s) au planning.",
+            default => '',
+        };
     }
 
     /**

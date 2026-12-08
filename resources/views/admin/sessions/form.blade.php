@@ -129,10 +129,13 @@
                 </div>
 
                 <div>
-                    <x-input-label for="dates_planning" :value="__('Dates de planning (collage depuis GESCOF, brut)')" />
-                    <textarea id="dates_planning" name="dates_planning" rows="2"
+                    <x-input-label for="dates_planning" :value="__('Dates supplémentaires (jj/mm/aaaa, séparées par des espaces ou virgules)')" />
+                    <textarea id="dates_planning" name="dates_planning" rows="2" aria-describedby="dates_planning_aide"
                               class="mt-1 block w-full rounded-md border-gray-300 text-sm focus:border-edl-bleu focus:ring-edl-bleu">{{ old('dates_planning', $session->dates_planning) }}</textarea>
-                    <p class="mt-1 text-xs text-gray-500">Le planning jour par jour se gère depuis la fiche de la session.</p>
+                    <p id="dates_planning_aide" class="mt-1 text-xs text-gray-500">
+                        Les dates sont générées d'après le jour cité dans l'intitulé (ex. « Mercredi 14h à 15h ») : une par semaine
+                        jusqu'en juillet. Les dates saisies ici s'y ajoutent. Le planning se gère ensuite depuis la fiche de la session.
+                    </p>
                 </div>
 
                 <div class="flex items-center gap-3">
