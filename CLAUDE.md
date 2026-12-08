@@ -98,11 +98,13 @@ Schéma refondu — migrations `2026_09_02_1200xx`. Après `git pull` : `php art
   chaîne brute (colonne libre, saisie humaine).
 - **Verrou des envois aux stagiaires** : `EDL_ENVOIS_STAGIAIRES` (défaut **false**, `config('edl.envois.stagiaires')`).
   Tant qu'il est à false, un écouteur `NotificationSending` (`AppServiceProvider`) annule toute notification vers
-  un compte stagiaire (import avec envoi d'accès, mot de passe oublié, `edl:acces`) et la journalise ; la case
-  d'envoi de l'import est masquée ; `edl:preflight` le signale. Mis en place pour le test avec un export GESCOF
-  réel : à passer à true à l'ouverture aux stagiaires. Les formateurs et administrateurs ne sont pas concernés.
+  un compte stagiaire (envoi d'accès depuis la fiche de session, mot de passe oublié, `edl:acces`) et la journalise ;
+  les boutons « Envoyer l'accès » sont inactifs ; `edl:preflight` le signale. Mis en place pour le test avec un export
+  GESCOF réel : à passer à true à l'ouverture aux stagiaires. Les formateurs et administrateurs ne sont pas concernés.
+- **L'import n'envoie aucun e-mail** (retours de test, décembre 2026 : l'EDL valide avant tout envoi). Les accès
+  s'envoient depuis la fiche de session (voir « Sessions » ci-dessous).
 - Chaque exécution (simulation comprise) est tracée dans `gescof_imports` (rapport JSON).
-- Commande : `php artisan edl:import-gescof <fichier> [--appliquer] [--envoyer-acces]`.
+- Commande : `php artisan edl:import-gescof <fichier> [--appliquer]`.
 - Colonnes attendues : `Nom, Prenom, NomClient, CodeProduit, LibelleStage, NumSession,
   Email, ListeItv, AccesPlateforme` (compat. ancien `NomParticipant` unique). L'export réel (octobre 2026)
   porte `NomStagiaire`, `PrenomStagiaire`, `AccesPlatforme` et pas de `NomClient` : accepté aussi.
@@ -120,7 +122,15 @@ Sous `/admin` (`role:admin`), layout `<x-admin.shell active="…">` (barre laté
 - **Sessions** (`resource` complet) : CRUD ; le formulaire réconcilie les formateurs
   (référent + équipe, le référent est toujours dans le pivot avec `principal=true`) ;
   `admin.sessions.planning.sync` gère `session_jours` (ajout de dates + cases actif).
-  `SessionFormationRequest` : rythme OP obligatoire si `code_produit=OP`.
+  Plus de « rythme (OP) » trimestre / année (décembre 2026 : seules les inscriptions à l'année ont un accès) ; la
+  colonne `rythme_op` reste en base, plus saisie ni affichée.
+  **Stagiaires de la session** (décembre 2026) : ajout manuel (`admin.sessions.stagiaires.store`,
+  `SessionStagiaireController` : nom, prénom, e-mail facultatif ; rôle selon FPC/OP, identifiant `LoginGenerator`, même
+  règle « 1 accès = 1 session », doublon de nom refusé, aucun e-mail). **Envoi des accès** par l'admin uniquement
+  (`EnvoiAccesService`, `EnvoiAccesController`) : bouton par stagiaire (`admin.stagiaires.envoyer-acces`,
+  `<x-admin.bouton-envoi-acces>`, « Renvoyer » après un premier envoi) et « Envoyer les accès (N) » pour les stagiaires
+  actifs de la session jamais servis (`admin.sessions.envoyer-acces`). `users.acces_envoye_at` = date du dernier envoi
+  par e-mail (colonne « Accès »), journalisé (`activity('Accès')`). Sans e-mail valide : « Lien d'accès ».
 - **Stagiaires** (`admin.stagiaires.index` + `destroy`) : liste filtrable (session,
   « absents du dernier import »), suppression (soft delete).
 - **Référentiel** (`admin.referentiel.*`, `resource` sans `show`) : CRUD, liste groupée

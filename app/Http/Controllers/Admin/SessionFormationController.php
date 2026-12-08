@@ -116,7 +116,6 @@ class SessionFormationController extends Controller
         }
 
         $produit = CodeProduit::from($data['code_produit']);
-        $data['rythme_op'] = $produit === CodeProduit::Op ? $data['rythme_op'] : null;
         if ($produit === CodeProduit::Fpc) {
             $data['distanciel'] = $request->boolean('distanciel');
         }

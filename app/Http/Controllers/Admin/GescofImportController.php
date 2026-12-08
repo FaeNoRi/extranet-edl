@@ -62,12 +62,10 @@ class GescofImportController extends Controller
             return back()->with('erreur', 'Le fichier de cette simulation n\'est plus disponible. Relancez une simulation.');
         }
 
-        // Envois bloqués (phase de test) : la case est ignorée même si elle est forcée.
-        $envoyer = $request->boolean('envoyer_acces') && config('edl.envois.stagiaires');
+        // Aucun e-mail à l'import : les accès s'envoient depuis la fiche de session.
         $rapport = $importer->appliquer(
             Storage::path($import->fichier_path),
             $request->user(),
-            $envoyer,
             $import->fichier_path,
             $import->fichier_nom,
         );
@@ -76,6 +74,6 @@ class GescofImportController extends Controller
         $import->update(['fichier_path' => null]);
 
         return redirect()->route('admin.imports.show', $rapport->import)
-            ->with('succes', "Import appliqué : {$rapport->comptesCrees} compte(s) créé(s), {$rapport->sessionsCreees} session(s) créée(s).");
+            ->with('succes', "Import appliqué : {$rapport->comptesCrees} compte(s) créé(s), {$rapport->sessionsCreees} session(s) créée(s). Aucun e-mail n'est parti : envoyez les accès depuis la fiche de chaque session.");
     }
 }

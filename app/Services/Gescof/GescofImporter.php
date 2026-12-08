@@ -6,10 +6,8 @@ use App\Enums\CodeProduit;
 use App\Enums\Role;
 use App\Models\Client;
 use App\Models\GescofImport;
-use App\Models\PasswordResetToken;
 use App\Models\SessionFormation;
 use App\Models\User;
-use App\Notifications\PasswordSetupLink;
 use App\Services\LoginGenerator;
 use App\Support\CodeStage;
 use App\Support\Nom;
@@ -57,15 +55,19 @@ class GescofImporter
 
     public function simuler(string $chemin, ?User $auteur = null, ?string $fichierPath = null, ?string $nomAffiche = null): GescofImportReport
     {
-        return $this->executer($chemin, false, $auteur, false, $fichierPath, $nomAffiche);
+        return $this->executer($chemin, false, $auteur, $fichierPath, $nomAffiche);
     }
 
-    public function appliquer(string $chemin, ?User $auteur = null, bool $envoyerAcces = false, ?string $fichierPath = null, ?string $nomAffiche = null): GescofImportReport
+    /**
+     * Applique l'import. Aucun e-mail n'est envoyé (retours de test, décembre 2026) :
+     * l'administrateur envoie les accès depuis la fiche de session, après vérification.
+     */
+    public function appliquer(string $chemin, ?User $auteur = null, ?string $fichierPath = null, ?string $nomAffiche = null): GescofImportReport
     {
-        return $this->executer($chemin, true, $auteur, $envoyerAcces, $fichierPath, $nomAffiche);
+        return $this->executer($chemin, true, $auteur, $fichierPath, $nomAffiche);
     }
 
-    private function executer(string $chemin, bool $appliquer, ?User $auteur, bool $envoyerAcces, ?string $fichierPath = null, ?string $nomAffiche = null): GescofImportReport
+    private function executer(string $chemin, bool $appliquer, ?User $auteur, ?string $fichierPath = null, ?string $nomAffiche = null): GescofImportReport
     {
         $rapport = new GescofImportReport($nomAffiche ?? basename($chemin), $appliquer);
         $rapport->fichierPath = $fichierPath;
@@ -99,10 +101,6 @@ class GescofImporter
 
         // Le rapport (simulation comprise) est toujours journalisé.
         $rapport->import = $this->enregistrerRapport($rapport, $auteur);
-
-        if ($appliquer && $envoyerAcces) {
-            $this->envoyerLiensAcces($rapport);
-        }
 
         return $rapport;
     }
@@ -302,10 +300,8 @@ class GescofImporter
         $this->vus[$session->id][] = $user->id;
         $rapport->comptesCrees++;
 
-        if ($emailValide) {
-            $rapport->comptesANotifier[] = $user->id;
-        } else {
-            $rapport->anomalie($numLigne, 'email_invalide', "Compte créé pour $prenom $nom sans e-mail exploitable (« $email ») : lien d'accès non envoyable.");
+        if (! $emailValide) {
+            $rapport->anomalie($numLigne, 'email_invalide', "Compte créé pour $prenom $nom sans e-mail exploitable (« $email ») : lien d'accès à transmettre par « Lien d'accès ».");
         }
     }
 
@@ -345,14 +341,6 @@ class GescofImporter
             'sessions_maj' => $rapport->sessionsMaj,
             'anomalies' => $rapport->anomalies,
         ]);
-    }
-
-    private function envoyerLiensAcces(GescofImportReport $rapport): void
-    {
-        User::whereIn('id', $rapport->comptesANotifier)->each(function (User $user) {
-            $token = PasswordResetToken::issueFor($user);
-            $user->notify(new PasswordSetupLink($token, nouveauCompte: true));
-        });
     }
 
     private function estOui(string $valeur): bool
