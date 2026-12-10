@@ -120,6 +120,13 @@ Sous `/admin` (`role:admin`), layout `<x-admin.shell active="…">` (barre laté
 - **Sessions** (`resource` complet) : CRUD ; le formulaire réconcilie les formateurs
   (référent + équipe, le référent est toujours dans le pivot avec `principal=true`) ;
   `admin.sessions.planning.sync` gère `session_jours` (ajout de dates + cases actif).
+  **Planning généré d'après l'intitulé** (règle EDL, décembre 2026) : `PlanningSessionService` repère le ou les jours
+  cités dans le nom (« … - Mercredi 14h à 15h ») et crée une date par semaine jusqu'à la fin de l'année scolaire
+  (`edl.planning.fin`, `EDL_PLANNING_FIN`, défaut `07-13`) ; les admins décochent ensuite fériés et vacances. Déclenché
+  à la création/modification d'une session **si son planning est vide**, à l'import GESCOF (première rencontre d'une
+  session sans jours ; anomalie `planning_sans_jour` sinon) et par le bouton « Générer les dates » (période au choix,
+  `admin.sessions.planning.generer`). N'ajoute que les dates manquantes : ne réactive jamais un jour décoché. Les dates
+  du champ `dates_planning` du formulaire sont reportées dans le planning à l'enregistrement.
   `SessionFormationRequest` : rythme OP obligatoire si `code_produit=OP`.
 - **Stagiaires** (`admin.stagiaires.index` + `destroy`) : liste filtrable (session,
   « absents du dernier import »), suppression (soft delete).

@@ -9,6 +9,7 @@
         'session_absente' => 'Numéro de session manquant',
         'email_invalide' => 'E-mail manquant ou invalide',
         'formateur_non_reconnu' => 'Formateur non reconnu',
+        'planning_sans_jour' => 'Jour absent de l\'intitulé (planning à saisir)',
     ];
 @endphp
 

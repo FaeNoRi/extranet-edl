@@ -11,6 +11,7 @@ use App\Models\SessionFormation;
 use App\Models\User;
 use App\Notifications\PasswordSetupLink;
 use App\Services\LoginGenerator;
+use App\Services\PlanningSessionService;
 use App\Support\CodeStage;
 use App\Support\Nom;
 use App\Support\SpreadsheetReader;
@@ -53,6 +54,7 @@ class GescofImporter
 
     public function __construct(
         private readonly LoginGenerator $logins = new LoginGenerator,
+        private readonly PlanningSessionService $planning = new PlanningSessionService,
     ) {}
 
     public function simuler(string $chemin, ?User $auteur = null, ?string $fichierPath = null, ?string $nomAffiche = null): GescofImportReport
@@ -198,6 +200,15 @@ class GescofImporter
 
         if ($nouvelle) {
             $this->sessionsCreeesIds[] = $session->id;
+        }
+
+        // Première rencontre de la session dans ce fichier : planning généré d'après le
+        // jour cité dans l'intitulé, seulement s'il est vide (un ré-import ne touche
+        // jamais aux dates déjà gérées par l'administrateur).
+        if (! isset($this->vus[$session->id]) && ! $session->jours()->exists()) {
+            if ($this->planning->generer($session) === 0) {
+                $rapport->anomalie(null, 'planning_sans_jour', "Aucun jour de la semaine dans l'intitulé de la session {$session->num_GESCOF} (« {$session->nom} ») : planning à saisir à la main.");
+            }
         }
         $this->vus[$session->id] ??= [];
 
