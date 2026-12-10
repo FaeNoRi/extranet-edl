@@ -63,6 +63,7 @@ class ExportDonneesUtilisateurService
             'cree_le' => $this->iso($user->created_at),
             'modifie_le' => $this->iso($user->updated_at),
             'supprime_le' => $this->iso($user->deleted_at),
+            'acces_envoye_le' => $this->iso($user->acces_envoye_at),
         ];
 
         if ($user->isFormateur()) {

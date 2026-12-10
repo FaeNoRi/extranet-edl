@@ -17,12 +17,16 @@ class SessionCrudTest extends TestCase
         $this->actingAs(User::factory()->admin()->create());
     }
 
-    public function test_creation_session_op_exige_un_rythme(): void
+    public function test_creation_session_op_sans_rythme(): void
     {
+        // Le rythme trimestre / année a été retiré (retours de test, décembre 2026).
         $this->post(route('admin.sessions.store'), [
             'num_GESCOF' => '260999A', 'nom' => 'Anglais test',
             'code_produit' => 'OP', 'langue' => 'Anglais',
-        ])->assertSessionHasErrors('rythme_op');
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $this->get(route('admin.sessions.edit', SessionFormation::where('num_GESCOF', '260999A')->firstOrFail()))
+            ->assertOk()->assertDontSee('Rythme (OP)');
     }
 
     public function test_langue_doit_faire_partie_de_la_liste_autorisee(): void

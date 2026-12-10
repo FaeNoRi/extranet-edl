@@ -32,7 +32,6 @@ class SessionFormationRequest extends FormRequest
             'objectifs' => ['nullable', 'string', 'max:5000'],
             'distanciel' => ['boolean'],
             'lien_teams' => ['nullable', 'url', 'max:255'],
-            'rythme_op' => ['nullable', Rule::in(['trimestre', 'annee'])],
             'dates_planning' => ['nullable', 'string', 'max:5000'],
         ];
     }
@@ -50,12 +49,6 @@ class SessionFormationRequest extends FormRequest
         $this->merge(['distanciel' => $this->boolean('distanciel')]);
     }
 
-    public function withValidator($validator): void
-    {
-        $validator->after(function ($validator) {
-            if ($this->input('code_produit') === CodeProduit::Op->value && ! $this->input('rythme_op')) {
-                $validator->errors()->add('rythme_op', 'Le rythme (trimestre ou année) est requis pour une session OP.');
-            }
-        });
-    }
+    // Plus de « rythme (OP) » trimestre / année (retours de test, décembre 2026) : seules
+    // les inscriptions à l'année ont accès à l'extranet. La colonne rythme_op reste en base.
 }

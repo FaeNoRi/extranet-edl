@@ -96,19 +96,6 @@
                     @endif
                 </div>
 
-                <div x-show="produit === 'OP'" class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <x-input-label for="rythme_op" :value="__('Rythme (OP)')" />
-                        <select id="rythme_op" name="rythme_op"
-                                class="mt-1 block w-full rounded-md border-gray-300 text-sm focus:border-edl-bleu focus:ring-edl-bleu">
-                            <option value="">—</option>
-                            <option value="trimestre" @selected(old('rythme_op', $session->rythme_op) === 'trimestre')>Au trimestre</option>
-                            <option value="annee" @selected(old('rythme_op', $session->rythme_op) === 'annee')>À l'année</option>
-                        </select>
-                        <x-input-error :messages="$errors->get('rythme_op')" class="mt-1" />
-                    </div>
-                </div>
-
                 <div x-show="produit === 'FPC'" class="space-y-5">
                     <div>
                         <x-input-label for="objectifs" :value="__('Objectifs personnalisés (FPC)')" />

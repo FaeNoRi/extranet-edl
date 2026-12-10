@@ -20,9 +20,6 @@ class GescofImportReport
 
     public int $sessionsMaj = 0;
 
-    /** @var list<int> identifiants des comptes créés avec un e-mail exploitable */
-    public array $comptesANotifier = [];
-
     /** @var list<array{ligne: int|null, type: string, message: string}> */
     public array $anomalies = [];
 
@@ -62,7 +59,6 @@ class GescofImportReport
             'comptes_disparus' => $this->comptesDisparus,
             'sessions_creees' => $this->sessionsCreees,
             'sessions_maj' => $this->sessionsMaj,
-            'comptes_a_notifier' => count($this->comptesANotifier),
             'anomalies' => $this->anomalies,
         ];
     }

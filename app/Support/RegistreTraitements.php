@@ -67,8 +67,8 @@ class RegistreTraitements
                         .'Formateurs et administrateurs : intérêt légitime de la structure à organiser son activité (art. 6.1.f).',
                     'personnes' => 'Stagiaires (OP et FPC), formateurs, administrateurs.',
                     'donnees' => 'Nom, prénom, identifiant, adresse e-mail de contact, rôle, mot de passe (empreinte), '
-                        .'dates de création et de modification ; pour les formateurs : photo et texte de présentation (facultatifs).',
-                    'origine' => 'Export GESCOF (stagiaires) ; saisie par l\'administration (formateurs, administrateurs) ; photo et présentation fournies par le formateur.',
+                        .'dates de création, de modification et du dernier envoi du lien d\'accès ; pour les formateurs : photo et texte de présentation (facultatifs).',
+                    'origine' => 'Export GESCOF ou saisie par l\'administration (stagiaires) ; saisie par l\'administration (formateurs, administrateurs) ; photo et présentation fournies par le formateur.',
                     'destinataires' => 'Administration ; formateurs (pour les stagiaires de leurs sessions) ; stagiaires (identité et présentation du formateur de leur session).',
                     'conservation' => [
                         'Stagiaires OP : '.$legal['conservation_op'],

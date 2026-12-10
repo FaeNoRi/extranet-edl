@@ -10,8 +10,7 @@ class ImportGescof extends Command
 {
     protected $signature = 'edl:import-gescof
                             {fichier : Chemin du fichier GESCOF (.xlsx ou .csv)}
-                            {--appliquer : Applique réellement l\'import (sinon simulation)}
-                            {--envoyer-acces : Envoie les liens d\'accès aux comptes créés}';
+                            {--appliquer : Applique réellement l\'import (sinon simulation)}';
 
     protected $description = "Importe l'export GESCOF des inscriptions (simulation par défaut)";
 
@@ -29,15 +28,15 @@ class ImportGescof extends Command
 
         $this->info($appliquer ? 'Import GESCOF — application' : 'Import GESCOF — simulation (aucune écriture)');
 
-        if ($this->option('envoyer-acces') && ! config('edl.envois.stagiaires')) {
-            $this->warn('Envois aux stagiaires bloqués (EDL_ENVOIS_STAGIAIRES=false) : aucun lien d\'accès ne sera envoyé.');
-        }
-
         $rapport = $appliquer
-            ? $importer->appliquer($fichier, null, (bool) $this->option('envoyer-acces'))
+            ? $importer->appliquer($fichier)
             : $importer->simuler($fichier);
 
         $this->afficherRapport($rapport);
+
+        if ($appliquer) {
+            $this->line('Aucun e-mail envoyé : les accès s\'envoient depuis la fiche de chaque session (Admin > Sessions).');
+        }
 
         return self::SUCCESS;
     }
@@ -53,7 +52,6 @@ class ImportGescof extends Command
             ['Comptes créés', $rapport->comptesCrees],
             ['Comptes réactivés', $rapport->comptesReactives],
             ['Comptes disparus (marqués)', $rapport->comptesDisparus],
-            ['Comptes à notifier', count($rapport->comptesANotifier)],
         ]);
 
         if ($rapport->anomalies !== []) {
