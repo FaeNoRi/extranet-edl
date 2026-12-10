@@ -71,7 +71,10 @@
                                 </label>
                             @endforeach
                         </div>
-                        <p class="text-xs text-gray-500">Décochez les jours sans séance (fériés, vacances).</p>
+                        <p class="text-xs text-gray-500">
+                            {{ $session->jours->where('actif', true)->count() }} jour(s) de cours sur {{ $session->jours->count() }}.
+                            Décochez les jours sans cours (fériés, vacances) puis enregistrez : ils restent affichés barrés.
+                        </p>
                     @endif
 
                     <div>
@@ -81,6 +84,37 @@
                     </div>
 
                     <x-primary-button>Mettre à jour le planning</x-primary-button>
+                </form>
+
+                <form method="POST" action="{{ route('admin.sessions.planning.generer', $session) }}"
+                      class="mt-6 space-y-3 border-t border-edl-sable pt-4">
+                    @csrf
+                    <h3 class="text-sm font-semibold">Générer les dates d'après l'intitulé</h3>
+                    @if ($joursIntitule)
+                        <p class="text-sm text-edl-texte-doux">
+                            Jour repéré dans l'intitulé : <strong class="text-edl-marron">{{ $joursIntitule }}</strong>.
+                            Une date par semaine est ajoutée sur la période ; les dates déjà présentes (même décochées) ne changent pas.
+                        </p>
+                        <div class="flex flex-wrap items-end gap-3">
+                            <div>
+                                <x-input-label for="generer_debut" :value="__('Du')" />
+                                <x-text-input id="generer_debut" name="debut" type="date" class="mt-1 block"
+                                              :value="old('debut', now()->toDateString())" required />
+                            </div>
+                            <div>
+                                <x-input-label for="generer_fin" :value="__('Au')" />
+                                <x-text-input id="generer_fin" name="fin" type="date" class="mt-1 block"
+                                              :value="old('fin', $finAnneeScolaire->toDateString())" required />
+                            </div>
+                            <x-secondary-button type="submit">Générer les dates</x-secondary-button>
+                        </div>
+                        <x-input-error :messages="array_merge($errors->get('debut'), $errors->get('fin'))" class="mt-1" />
+                    @else
+                        <p class="text-sm text-edl-texte-doux">
+                            Aucun jour de la semaine trouvé dans l'intitulé. Ajoutez-le en modifiant la session
+                            (ex. « … - Mercredi 14h à 15h ») ou saisissez les dates ci-dessus.
+                        </p>
+                    @endif
                 </form>
             </x-admin.card>
         </div>

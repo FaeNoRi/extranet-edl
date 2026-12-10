@@ -75,6 +75,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('sessions', SessionFormationController::class)
             ->parameters(['sessions' => 'session']);
         Route::post('sessions/{session}/planning', [SessionJourController::class, 'sync'])->name('sessions.planning.sync');
+        Route::post('sessions/{session}/planning/generer', [SessionJourController::class, 'generer'])->name('sessions.planning.generer');
         Route::get('sessions/{session}/archive', [SessionFormationController::class, 'archive'])->name('sessions.archive');
         Route::get('sessions/{session}/fiches', [SessionFormationController::class, 'fiches'])->name('sessions.fiches');
 
