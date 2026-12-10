@@ -14,8 +14,7 @@
             </x-slot>
 
             <p class="mb-4 text-sm text-gray-500">
-                Un compte nominatif par personne, jamais de compte partagé. Le compte créé à l'installation est à archiver
-                dès que les comptes nominatifs fonctionnent.
+                Un compte nominatif par personne, jamais de compte partagé.
             </p>
 
             <div class="overflow-x-auto">

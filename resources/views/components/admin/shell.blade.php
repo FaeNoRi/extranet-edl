@@ -5,6 +5,7 @@
         'dashboard'  => ['route' => 'admin.dashboard',       'label' => 'Vue d\'ensemble', 'icone' => 'accueil', 'couleur' => 'bleu'],
         'imports'    => ['route' => 'admin.imports.index',    'label' => 'Import GESCOF', 'icone' => 'import', 'couleur' => 'jaune'],
         'sessions'   => ['route' => 'admin.sessions.index',   'label' => 'Sessions', 'icone' => 'calendrier', 'couleur' => 'bleu'],
+        'administrateurs' => ['route' => 'admin.administrateurs.index', 'label' => 'Administrateurs', 'icone' => 'cle', 'couleur' => 'violet'],
         'formateurs' => ['route' => 'admin.formateurs.index', 'label' => 'Formateurs', 'icone' => 'personne', 'couleur' => 'orange'],
         'stagiaires' => ['route' => 'admin.stagiaires.index', 'label' => 'Stagiaires', 'icone' => 'groupe', 'couleur' => 'rose'],
         'referentiel' => ['route' => 'admin.referentiel.index', 'label' => 'Référentiel', 'icone' => 'livre', 'couleur' => 'vert'],
@@ -13,8 +14,7 @@
         'purges'     => ['route' => 'admin.purges.index',     'label' => 'Purges', 'icone' => 'corbeille', 'couleur' => 'marron'],
         'journal'    => ['route' => 'admin.journal.index',    'label' => 'Journal des actions', 'icone' => 'journal', 'couleur' => 'violet'],
         'rgpd'       => ['route' => 'admin.rgpd.registre',    'label' => 'RGPD', 'icone' => 'bouclier', 'couleur' => 'vert'],
-        'administrateurs' => ['route' => 'admin.administrateurs.index', 'label' => 'Administrateurs', 'icone' => 'cle', 'couleur' => 'violet'],
-        'serveur'    => ['route' => 'admin.serveur.index',    'label' => 'Serveur', 'icone' => 'serveur', 'couleur' => 'marron'],
+        // Page Serveur (admin.serveur.index) volontairement absente du menu : accès par lien direct.
     ];
 @endphp
 
