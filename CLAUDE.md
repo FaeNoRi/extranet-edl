@@ -81,9 +81,9 @@ avant d'utiliser l'appli. Les tests tournent sur SQLite `:memory:` — garder le
 
 ## Déploiement
 
-OVH mutualisé, **sans SSH**, envoi FTP fait par l'utilisateur. Procédures : `docs/deploiement-ovh.md` (paquet `scripts/paquet-ovh.sh <tag>`), `docs/deploiement.md`, `.env.production.example`.
+OVH mutualisé, **sans SSH**, envoi FTP fait par l'utilisateur. Procédures : `docs/deploiement-ovh.md` (paquet `scripts/paquet-ovh.sh <tag> --htpasswd <chemin>` : `--htpasswd` obligatoire jusqu'à l'ouverture réelle, sinon le site de test devient public), `docs/deploiement.md`, `.env.production.example`.
 
-- `php artisan edl:preflight` : contrôle bloquant avant ouverture et après chaque déploiement.
+- Contrôle préflight (`edl:preflight`) bloquant avant ouverture et après chaque déploiement : sur OVH (sans SSH), il se lance par **Admin > Serveur** ; en local, `php artisan edl:preflight` ne contrôle que le poste.
 - **Ne jamais lancer `UserSeeder` ni `DemoSeeder` en production** (compte `admin` / `password`).
 - Pas de `migrate:rollback` en production : restaurer la sauvegarde.
 - Détail (cron OVH, comptes, préflight, performance, sauvegardes) : `docs/exploitation.md`.
