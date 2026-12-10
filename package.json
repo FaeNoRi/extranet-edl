@@ -13,9 +13,9 @@
         "concurrently": "^10.0.7",
         "laravel-vite-plugin": "^3.2",
         "pdfjs-dist": "^6.5.438",
-        "postcss": "^8.5.33",
+        "postcss": "^8.5.34",
         "tailwindcss": "^3.4.19",
-        "vite": "^8.3.5"
+        "vite": "^8.4.1"
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.5"

@@ -119,6 +119,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Planning des sessions
+    |--------------------------------------------------------------------------
+    |
+    | Les dates d'une session sont générées depuis le jour cité dans son
+    | intitulé (« … - Mercredi 14h à 15h »), une par semaine jusqu'à la fin de
+    | l'année scolaire : ce jour de juillet (« MM-JJ »). Les administrateurs
+    | décochent ensuite les jours sans cours.
+    |
+    */
+
+    'planning' => [
+        'fin' => env('EDL_PLANNING_FIN', '07-13'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Téléversements
     |--------------------------------------------------------------------------
     |

@@ -59,9 +59,9 @@ class VerrouEnvoisStagiairesTest extends TestCase
         $this->assertSame([], $this->destinataires());
     }
 
-    public function test_l_import_avec_envoi_demande_ne_produit_aucun_email(): void
+    public function test_l_import_ne_produit_aucun_email(): void
     {
-        $rapport = app(GescofImporter::class)->appliquer(base_path('tests/Fixtures/gescof/inscriptions.csv'), null, true);
+        $rapport = app(GescofImporter::class)->appliquer(base_path('tests/Fixtures/gescof/inscriptions.csv'));
 
         $this->assertGreaterThan(0, $rapport->comptesCrees, 'Le fichier de test doit créer des comptes.');
         $this->assertSame([], $this->destinataires());

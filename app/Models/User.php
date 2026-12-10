@@ -34,6 +34,7 @@ class User extends Authenticatable
             'role' => Role::class,
             'formateur_fpc' => 'boolean',
             'formateur_op' => 'boolean',
+            'acces_envoye_at' => 'datetime',
         ];
     }
 

@@ -135,22 +135,19 @@ class GescofImportTest extends TestCase
         );
     }
 
-    public function test_envoi_des_liens_d_acces(): void
+    public function test_l_import_n_envoie_jamais_de_lien_d_acces(): void
     {
+        // Retours de test (décembre 2026) : l'administrateur valide avant tout envoi,
+        // depuis la fiche de session. Même verrou ouvert, l'import n'envoie rien.
+        config(['edl.envois.stagiaires' => true]);
         Notification::fake();
         $this->seedFormateurs();
 
-        app(GescofImporter::class)->appliquer($this->fixture, envoyerAcces: true);
+        $rapport = app(GescofImporter::class)->appliquer($this->fixture);
 
-        Notification::assertSentTo(
-            User::where('email', 'famille.dubois@example.test')->get(),
-            PasswordSetupLink::class,
-        );
-        // GAUTHIER n'a pas d'e-mail : aucun lien.
-        Notification::assertNotSentTo(
-            User::where('nom', 'GAUTHIER')->get(),
-            PasswordSetupLink::class,
-        );
+        $this->assertGreaterThan(0, $rapport->comptesCrees);
+        Notification::assertNotSentTo(User::all(), PasswordSetupLink::class);
+        $this->assertSame(0, User::whereNotNull('acces_envoye_at')->count());
     }
 
     public function test_format_de_l_export_reel(): void

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdministrateurController;
 use App\Http\Controllers\Admin\DocumentController;
+use App\Http\Controllers\Admin\EnvoiAccesController;
 use App\Http\Controllers\Admin\FormateurController;
 use App\Http\Controllers\Admin\GescofImportController;
 use App\Http\Controllers\Admin\JournalController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Admin\SeanceController as AdminSeanceController;
 use App\Http\Controllers\Admin\ServeurController;
 use App\Http\Controllers\Admin\SessionFormationController;
 use App\Http\Controllers\Admin\SessionJourController;
+use App\Http\Controllers\Admin\SessionStagiaireController;
 use App\Http\Controllers\Admin\StagiaireController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Formateur\DashboardController as FormateurDashboardController;
@@ -73,6 +75,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('sessions', SessionFormationController::class)
             ->parameters(['sessions' => 'session']);
         Route::post('sessions/{session}/planning', [SessionJourController::class, 'sync'])->name('sessions.planning.sync');
+        Route::post('sessions/{session}/planning/generer', [SessionJourController::class, 'generer'])->name('sessions.planning.generer');
         Route::get('sessions/{session}/archive', [SessionFormationController::class, 'archive'])->name('sessions.archive');
         Route::get('sessions/{session}/fiches', [SessionFormationController::class, 'fiches'])->name('sessions.fiches');
 
@@ -88,6 +91,9 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::get('stagiaires', [StagiaireController::class, 'index'])->name('stagiaires.index');
         Route::delete('stagiaires/{stagiaire}', [StagiaireController::class, 'destroy'])->name('stagiaires.destroy');
+        Route::post('stagiaires/{stagiaire}/envoyer-acces', [EnvoiAccesController::class, 'stagiaire'])->name('stagiaires.envoyer-acces');
+        Route::post('sessions/{session}/stagiaires', [SessionStagiaireController::class, 'store'])->name('sessions.stagiaires.store');
+        Route::post('sessions/{session}/envoyer-acces', [EnvoiAccesController::class, 'session'])->name('sessions.envoyer-acces');
 
         Route::resource('referentiel', ReferentielController::class)->except('show');
         Route::post('referentiel/{referentiel}/documents', [ReferentielController::class, 'ajouterDocuments'])->name('referentiel.documents.store');

@@ -96,19 +96,6 @@
                     @endif
                 </div>
 
-                <div x-show="produit === 'OP'" class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <x-input-label for="rythme_op" :value="__('Rythme (OP)')" />
-                        <select id="rythme_op" name="rythme_op"
-                                class="mt-1 block w-full rounded-md border-gray-300 text-sm focus:border-edl-bleu focus:ring-edl-bleu">
-                            <option value="">—</option>
-                            <option value="trimestre" @selected(old('rythme_op', $session->rythme_op) === 'trimestre')>Au trimestre</option>
-                            <option value="annee" @selected(old('rythme_op', $session->rythme_op) === 'annee')>À l'année</option>
-                        </select>
-                        <x-input-error :messages="$errors->get('rythme_op')" class="mt-1" />
-                    </div>
-                </div>
-
                 <div x-show="produit === 'FPC'" class="space-y-5">
                     <div>
                         <x-input-label for="objectifs" :value="__('Objectifs personnalisés (FPC)')" />
@@ -129,10 +116,13 @@
                 </div>
 
                 <div>
-                    <x-input-label for="dates_planning" :value="__('Dates de planning (collage depuis GESCOF, brut)')" />
-                    <textarea id="dates_planning" name="dates_planning" rows="2"
+                    <x-input-label for="dates_planning" :value="__('Dates supplémentaires (jj/mm/aaaa, séparées par des espaces ou virgules)')" />
+                    <textarea id="dates_planning" name="dates_planning" rows="2" aria-describedby="dates_planning_aide"
                               class="mt-1 block w-full rounded-md border-gray-300 text-sm focus:border-edl-bleu focus:ring-edl-bleu">{{ old('dates_planning', $session->dates_planning) }}</textarea>
-                    <p class="mt-1 text-xs text-gray-500">Le planning jour par jour se gère depuis la fiche de la session.</p>
+                    <p id="dates_planning_aide" class="mt-1 text-xs text-gray-500">
+                        Les dates sont générées d'après le jour cité dans l'intitulé (ex. « Mercredi 14h à 15h ») : une par semaine
+                        jusqu'en juillet. Les dates saisies ici s'y ajoutent. Le planning se gère ensuite depuis la fiche de la session.
+                    </p>
                 </div>
 
                 <div class="flex items-center gap-3">
