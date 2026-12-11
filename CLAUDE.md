@@ -83,6 +83,7 @@ avant d'utiliser l'appli. Les tests tournent sur SQLite `:memory:` — garder le
 
 OVH mutualisé, **sans SSH**, envoi FTP fait par l'utilisateur. Procédures : `docs/deploiement-ovh.md` (paquet `scripts/paquet-ovh.sh <tag> --htpasswd <chemin>` : `--htpasswd` obligatoire jusqu'à l'ouverture réelle, sinon le site de test devient public), `docs/deploiement.md`, `.env.production.example`.
 
+- Mise à jour par fichiers modifiés seulement : `bash C:/Users/ClementDeloison/.claude/tools/livraison-ftp.sh extranet-edl --version <tag v…> [--htpasswd <chemin>]` produit `_livraisons/<AAAA-MM-JJ>/` (ignoré par git ; `public/build` recompilé si une vue, un CSS ou un JS change ; `.htaccess` pris dans le paquet complet). Comparaison avec le tag local `livraison-AAAA-MM-JJ` posé après chaque envoi. Si `composer.lock` change : paquet complet.
 - Contrôle préflight (`edl:preflight`) bloquant avant ouverture et après chaque déploiement : sur OVH (sans SSH), il se lance par **Admin > Serveur** ; en local, `php artisan edl:preflight` ne contrôle que le poste.
 - **Ne jamais lancer `UserSeeder` ni `DemoSeeder` en production** (compte `admin` / `password`).
 - Pas de `migrate:rollback` en production : restaurer la sauvegarde.
