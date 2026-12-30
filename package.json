@@ -18,6 +18,6 @@
         "vite": "^8.4.1"
     },
     "optionalDependencies": {
-        "@laravel/multiplex": "^0.4.5"
+        "@laravel/multiplex": "^0.4.6"
     }
 }
